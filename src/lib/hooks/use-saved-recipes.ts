@@ -1,21 +1,28 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
+import { useClientReady } from "./use-client-ready";
 import { track } from "@vercel/analytics";
 
 const STORAGE_KEY = "magic_meal_saved_recipes";
 
-export function useSavedRecipes() {
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+const EMPTY_SAVED_IDS: string[] = [];
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) setSavedIds(JSON.parse(stored));
-    } catch {
-      // ignore parse errors
-    }
-  }, []);
+function loadSavedIds(): string[] {
+  if (typeof window === "undefined") return EMPTY_SAVED_IDS;
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) return JSON.parse(stored);
+  } catch {
+    // ignore parse errors
+  }
+  return EMPTY_SAVED_IDS;
+}
+
+export function useSavedRecipes() {
+  const isClient = useClientReady();
+  const [storedIds, setSavedIds] = useState<string[]>(loadSavedIds);
+  const savedIds = isClient ? storedIds : EMPTY_SAVED_IDS;
 
   const toggleSave = useCallback((id: string) => {
     setSavedIds((prev) => {

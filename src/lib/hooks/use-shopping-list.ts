@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
+import { useClientReady } from "./use-client-ready";
 import { getRecipeById } from "@/lib/data/recipes";
 import { track } from "@vercel/analytics";
 
@@ -33,12 +34,12 @@ function saveData(data: StoredData) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
-export function useShoppingList() {
-  const [items, setItems] = useState<ShoppingItem[]>([]);
+const EMPTY_ITEMS: ShoppingItem[] = [];
 
-  useEffect(() => {
-    setItems(loadData().items);
-  }, []);
+export function useShoppingList() {
+  const isClient = useClientReady();
+  const [storedItems, setItems] = useState<ShoppingItem[]>(() => loadData().items);
+  const items = isClient ? storedItems : EMPTY_ITEMS;
 
   const addRecipe = useCallback((recipeId: string) => {
     setItems((prev) => {

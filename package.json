@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:recipe-dom": "node --test tests/recipe-translation.test.mjs"
+    "test:recipe-dom": "node --test tests/recipe-translation.test.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.39.0",

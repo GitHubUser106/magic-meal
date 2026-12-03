@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
+import { useClientReady } from "./use-client-ready";
 
 const STORAGE_KEY = "magic_meal_preferences";
 
@@ -34,13 +35,8 @@ function savePreferences(prefs: Preferences) {
 }
 
 export function usePreferences() {
-  const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
-    setPreferences(loadPreferences());
-    setIsLoaded(true);
-  }, []);
+  const isLoaded = useClientReady();
+  const [preferences, setPreferences] = useState<Preferences>(loadPreferences);
 
   const completeOnboarding = useCallback((data: Partial<Omit<Preferences, "onboarded">>) => {
     setPreferences((prev) => {
@@ -68,7 +64,7 @@ export function usePreferences() {
   }, []);
 
   return {
-    preferences,
+    preferences: isLoaded ? preferences : DEFAULT_PREFERENCES,
     isLoaded,
     completeOnboarding,
     resetPreferences,
