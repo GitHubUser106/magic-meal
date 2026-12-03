@@ -137,12 +137,12 @@ export default function RecipeDetailPage({ params }: { params: Promise<{ id: str
           {inList ? (
             <>
               <Check className="w-4 h-4" />
-              In Shopping List
+              <span>In Shopping List</span>
             </>
           ) : (
             <>
               <ShoppingCart className="w-4 h-4" />
-              Add to Shopping List
+              <span>Add to Shopping List</span>
             </>
           )}
         </button>
